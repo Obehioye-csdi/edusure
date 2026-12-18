@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EduSure Planner — Plan ahead. Pay flexibly.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1F3A5F; --navy-deep:#0F2035; --gold:#B8860B;
+    --paper:#F3F5F8; --panel:#FFFFFF; --ink:#1E2E44; --ink-soft:#5B6B80; --line:#E2E6ED;
+    --green:#2F6F4F; --green-bg:#E6F1EC;
+    --amber:#B8860B; --amber-bg:#FBF1DD;
+    --clay:#A33B3B; --clay-bg:#F6E7E5;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;line-height:1.55;}
+  .topbar{height:5px;background:linear-gradient(90deg,var(--navy-deep),var(--navy) 55%,var(--gold));}
+  .wrap{max-width:800px;margin:0 auto;padding:36px 20px 64px;}
+  .brand{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+  .brand-mark{font-family:'Fraunces',serif;font-weight:700;font-size:27px;color:var(--navy-deep);letter-spacing:-0.01em;}
+  .brand-sub{font-size:12.5px;letter-spacing:0.08em;color:var(--gold);text-transform:uppercase;font-weight:600;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:28px;line-height:1.2;color:var(--navy-deep);margin:14px 0 8px;}
+  .lede{color:var(--ink-soft);font-size:15.5px;max-width:60ch;margin-bottom:28px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px;margin-bottom:20px;box-shadow:0 1px 3px rgba(15,32,53,0.06),0 1px 2px rgba(15,32,53,0.04);}
+  .card h2{font-family:'Fraunces',serif;font-size:17px;font-weight:600;color:var(--navy-deep);margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+  label{display:block;font-size:13.5px;font-weight:600;color:var(--navy);margin:0 0 6px;}
+  .hint{font-size:12.5px;color:var(--ink-soft);margin:-3px 0 8px;}
+  select,input[type=number]{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    font-family:'Inter',sans-serif;font-size:14.5px;color:var(--ink);background:#fff;margin-bottom:14px;
+  }
+  select:focus,input:focus{outline:2px solid var(--navy);outline-offset:1px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:560px){.row2{grid-template-columns:1fr;}}
+  .checks{display:flex;flex-direction:column;gap:10px;margin-bottom:6px;}
+  .check-item{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--ink);}
+  .check-item input{width:auto;margin:3px 0 0;accent-color:var(--navy);}
+  .check-item.disabled{opacity:0.55;}
+  .soon-badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#fff;background:var(--ink-soft);padding:1px 7px;border-radius:5px;margin-left:6px;vertical-align:middle;}
+  button.primary{width:100%;padding:14px;border:none;border-radius:9px;background:var(--navy-deep);color:#fff;font-family:'Inter',sans-serif;font-weight:600;font-size:15px;cursor:pointer;margin-top:6px;letter-spacing:0.01em;box-shadow:0 2px 6px rgba(15,32,53,0.25);}
+  button.primary:hover{background:var(--navy);}
+  button.ghost{padding:9px 16px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:transparent;color:#fff;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;margin-top:14px;}
+  button.ghost:hover{background:rgba(255,255,255,0.12);}
+  .footer-note{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);text-align:center;}
+  .note{font-size:12.5px;color:var(--ink-soft);margin:0;}
+  .powered{font-size:12px;color:var(--ink-soft);margin:10px 0 0;}
+  .powered strong{color:var(--navy-deep);}
+  .version-tag{font-size:11px;color:#9AA7B6;margin-top:8px;font-family:'IBM Plex Mono',monospace;}
+  #output{display:none;}
+  .youpay{background:#EEF2F7;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:14px;}
+  .youpay strong{color:var(--navy-deep);}
+
+  .disclaimer-note{background:#FBF1DD;border:1px solid #ecdcb4;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:13.5px;color:var(--ink);}
+  .disclaimer-note strong{color:var(--navy-deep);}
+
+  .class-row{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+  .class-row-head{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;color:var(--ink);}
+  .class-row-head input{width:auto;accent-color:var(--navy);}
+  .class-counts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);}
+  .class-counts label{font-size:12.5px;font-weight:500;margin-bottom:4px;}
+  .class-counts input{margin-bottom:0;}
+
+  table.range, table.breakdown, table.yearview, table.schedule{width:100%;border-collapse:collapse;margin-bottom:6px;font-size:13.5px;}
+  table.range th, table.range td, table.breakdown th, table.breakdown td, table.yearview th, table.yearview td, table.schedule th, table.schedule td{border:1px solid var(--line);padding:9px 10px;text-align:left;}
+  table.range th, table.breakdown th, table.yearview th, table.schedule th{background:var(--navy-deep);color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;}
+  table.range td.figure, table.breakdown td.figure, table.yearview td.figure, table.schedule td.figure{font-family:'IBM Plex Mono',monospace;}
+  table.schedule th.grp-b{background:#2B4A73;}
+  table.schedule th.grp-c{background:#2F6F4F;}
+  table.breakdown tr.total-row td, table.yearview tr.total-row td{font-weight:700;background:#F2F5F8;}
+  table.breakdown tr.discount-row td, table.yearview tr.discount-row td{color:var(--green);font-weight:600;}
+  .swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;}
+  .sw-green{background:var(--green);} .sw-amber{background:var(--amber);} .sw-clay{background:var(--clay);}
+  .range-note{font-size:13px;color:var(--ink-soft);margin:10px 0 0;}
+  .composition-note{font-size:11.5px;color:var(--ink-soft);margin:-8px 0 12px;font-style:italic;}
+  details.composition-detail{margin:4px 0 10px;font-size:13px;color:var(--ink);}
+  details.composition-detail summary{cursor:pointer;font-weight:600;color:var(--navy);padding:4px 0;}
+  details.composition-detail ul{margin:6px 0 4px;padding-left:20px;}
+  details.composition-detail li{margin-bottom:4px;}
+  details.composition-detail .onetime-total{margin:4px 0 0;font-size:12.5px;color:var(--ink-soft);}
+
+  /* ---- Ways to pay (v0.14) ---- */
+  .ways-head{font-family:'Fraunces',serif;font-size:21px;font-weight:600;color:var(--navy-deep);margin:0 0 4px;}
+  .ways-sub{font-size:14px;color:var(--ink-soft);margin:0 0 16px;}
+  .opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+  .opt-grid.two{grid-template-columns:repeat(2,1fr);}
+  @media (max-width:640px){.opt-grid,.opt-grid.two{grid-template-columns:1fr;}}
+  .opt{border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;background:#fff;display:flex;flex-direction:column;}
+  .opt .opt-tag{font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+  .opt h3{font-family:'Fraunces',serif;font-size:16.5px;margin:0 0 10px;color:var(--navy-deep);line-height:1.25;}
+  .opt.a{border-top:4px solid var(--ink-soft);} .opt.a .opt-tag{color:var(--ink-soft);}
+  .opt.b{border-top:4px solid #2B4A73;} .opt.b .opt-tag{color:#2B4A73;}
+  .opt.c{border-top:4px solid var(--green);} .opt.c .opt-tag{color:var(--green);}
+  .opt ul.steps{list-style:none;margin:0 0 10px;padding:0;font-size:13.5px;}
+  .opt ul.steps li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);}
+  .opt ul.steps li:last-child{border-bottom:none;}
+  .opt ul.steps .amt{font-family:'IBM Plex Mono',monospace;font-weight:600;white-space:nowrap;}
+  .opt .peak{margin-top:auto;background:#F2F5F8;border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink);}
+  .opt .peak .big{display:block;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:16px;color:var(--navy-deep);}
+  .opt .peak .pct{display:block;margin-top:3px;color:var(--ink-soft);}
+  .opt .opt-note{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;}
+  .insight{background:var(--navy-deep);color:#EAF0F6;border-radius:12px;padding:16px 20px;margin:0 0 16px;font-size:14.5px;}
+  .insight strong{color:#fff;}
+  .insight .tag{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:6px;}
+  .rules{border:1.5px solid var(--navy);border-radius:12px;padding:16px 20px;margin:14px 0 0;background:#F7F9FC;}
+  .rules h3{font-family:'Fraunces',serif;font-size:16.5px;margin:0 0 8px;color:var(--navy-deep);}
+  .rules ul{margin:0 0 10px;padding-left:20px;font-size:13.5px;}
+  .rules li{margin-bottom:5px;}
+  .rules .fine{font-size:12.5px;color:var(--ink-soft);margin:0;}
+
+  .result-block{border-radius:10px;padding:18px 20px;margin-bottom:14px;}
+  .result-block.green{background:var(--green-bg);border:1px solid #cfe3d7;}
+  .result-block.amber{background:var(--amber-bg);border:1px solid #ecdcb4;}
+  .result-block.clay{background:var(--clay-bg);border:1px solid #e6c9c6;}
+  .result-block .tag{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;display:inline-block;margin-bottom:8px;}
+  .result-block.green .tag{color:var(--green);} .result-block.amber .tag{color:var(--amber);} .result-block.clay .tag{color:var(--clay);}
+  .result-block h3{font-family:'Fraunces',serif;font-size:18px;margin:0 0 6px;color:var(--navy-deep);}
+  .result-block p{margin:0 0 8px;font-size:14.5px;color:var(--ink);}
+  .result-block p:last-child{margin-bottom:0;}
+  .plain{font-weight:600;color:var(--navy-deep);}
+  .figure{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+
+  .summary-block{background:var(--navy-deep);color:#fff;border-radius:12px;padding:22px 24px;margin:18px 0 14px;}
+  .summary-block .tag{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:8px;}
+  .summary-block h3{font-family:'Fraunces',serif;font-size:19px;margin:0 0 10px;}
+  .summary-block p{margin:0;font-size:14.5px;color:#EAF0F6;}
+  .summary-block .figure{color:#fff;}
+
+  .cta-block{background:#FFF9EC;border:1.5px solid var(--gold);border-radius:12px;padding:22px 24px;margin:6px 0 20px;}
+  .cta-block .tag{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:8px;}
+  .cta-block h3{font-family:'Fraunces',serif;font-size:19px;margin:0 0 10px;color:var(--navy-deep);}
+  .cta-block p{margin:0 0 12px;font-size:14.5px;color:var(--ink);}
+  .cta-block ul{margin:0 0 14px;padding-left:20px;font-size:14px;color:var(--ink);}
+  .cta-block li{margin-bottom:6px;}
+  .cta-block .cta-action{background:var(--navy-deep);color:#fff;border-radius:8px;padding:12px 16px;font-size:14px;font-weight:600;text-align:center;}
+  .cta-block a{color:var(--navy);font-weight:600;}
+
+  .disclaimer{font-size:12.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:22px;}
+  .used-basis{font-size:12px;color:var(--ink-soft);margin-top:-8px;margin-bottom:14px;font-style:italic;}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+
+  <div class="brand">
+    <span class="brand-mark">EduSure Planner</span>
+    <span class="brand-sub">Plan ahead. Pay flexibly.</span>
+  </div>
+  <h1>Plan your child's school fees, your way.</h1>
+  <p class="lede">This is your own private space to plan. Nothing here is shared with your school, cooperative, or other institutions. Answer a few questions and see what could work for you.</p>
+
+  <div class="card">
+    <h2>1. My Situation</h2>
+
+    <label for="situation">Which best describes you?</label>
+    <select id="situation">
+      <option value="continuing">I'm already enrolled here and paying fees</option>
+      <option value="new_ready">I'm enrolling for the first time, and I already have this term's fee ready</option>
+      <option value="new_not_ready">I'm enrolling for the first time, and I'm still working out how to cover this term's fee</option>
+    </select>
+
+    <label for="school">Which school is this for?</label>
+    <select id="school" onchange="onSchoolChange()">
+      <option value="pilot">Stars National School</option>
+      <option value="other" selected>Another school</option>
+    </select>
+    <div class="hint" id="schoolHint"></div>
+
+    <div id="starsModeWrap" style="display:none;">
+      <label for="starsMode">How would you like to plan?</label>
+      <select id="starsMode" onchange="onModeChange()">
+        <option value="lumpsum">Enter one total amount (fastest)</option>
+        <option value="breakdown">Break it down by class and service (more precise)</option>
+      </select>
+    </div>
+
+    <div id="lumpSumWrap">
+      <label for="fee">Total amount you'd like to plan around, per term (₦)</label>
+      <div class="hint" id="feeHint">Enter whatever total you want to plan for — tuition alone, or including books, uniform, and other costs. This tool works with whatever figure you give it.</div>
+      <input type="number" id="fee" placeholder="e.g. 150000" min="0">
+    </div>
+
+    <div id="breakdownWrap" style="display:none;">
+      <label>Which classes are your children in?</label>
+      <div class="hint">Check a class, then tell us how many of your children are returning and how many are newly enrolling into the class.</div>
+      <div id="classRows"></div>
+
+      <label style="margin-top:6px;">Which services would you like to plan for?</label>
+      <div class="hint">School Fees is always included. Add Uniform and School Wears, After School Activities, Books, or Others if you'd like them in your plan.</div>
+      <div class="checks" id="serviceChecks"></div>
+
+      <label for="extra">Anything else to add (optional)</label>
+      <div class="hint">Use this for anything that applies to only some of your children, or isn't covered above — e.g., uniform for one child only, a specific item, a school trip.</div>
+      <input type="number" id="extra" placeholder="e.g. 15000" min="0">
+    </div>
+
+    <div class="row2">
+      <div>
+        <label for="income">Household income, per month</label>
+        <select id="income">
+          <option value="under50">Under ₦50,000</option>
+          <option value="50-150" selected>₦50,000 – ₦150,000</option>
+          <option value="150-300">₦150,000 – ₦300,000</option>
+          <option value="300-500">₦300,000 – ₦500,000</option>
+          <option value="500plus">₦500,000+</option>
+          <option value="unknown">Prefer not to say</option>
+        </select>
+        <div class="hint">We'll show three readings across this range (low, middle, and high), so you can see where you sit without telling us exactly.</div>
+      </div>
+      <div>
+        <label for="incomeExact">Or you can input your exact monthly income (optional, more precise)</label>
+        <input type="number" id="incomeExact" placeholder="e.g. 210000" min="0">
+      </div>
+    </div>
+
+    <label>A few quick questions to help us give you the best guidance</label>
+    <div class="checks">
+      <label class="check-item"><input type="checkbox" id="late"> There have been times I've paid a little later than planned</label>
+      <label class="check-item"><input type="checkbox" id="borrowed"> I've had to borrow to cover fees before</label>
+      <label class="check-item"><input type="checkbox" id="saves"> I already set money aside regularly for school costs</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Planning for the Future</h2>
+    <label for="planned">How much could you comfortably set aside each month toward your child's school fees?</label>
+    <div class="hint" id="plannedHint">This is money you're already planning to find one way or another. The only question is where it goes: save it yourself and pay the school when it's due, or plan ahead so it's ready when the time comes. Leave blank to skip.</div>
+    <input type="number" id="planned" placeholder="e.g. 40000" min="0">
+    <button class="primary" onclick="handlePlanClick()">Show me my plan</button>
+  </div>
+
+  <div id="output"></div>
+
+  <div class="footer-note">
+    <p class="note">This tool is here to help you plan. Only you see it. It will not decide for you and it cannot inform the school or any institution on how to treat you.</p>
+    <p class="powered"><strong>EduSure</strong> · Powered by CSDI — Classroom Solutions and Digital Integration Limited (RC 9862214)</p>
+    <p class="version-tag">EduSure Planner v0.16</p>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   PRICE LIST — EDIT THIS EVERY TERM OR SESSION
+   ----------------------------------------------------------------------------
+   All of Stars National School's prices live here, in one place. When prices
+   change (inflation, new session), change the numbers below and update
+   "pricesAsOf". Nothing else in the file needs touching.
+
+   Rules for editing:
+   - Numbers only, no commas or ₦ sign:  70000   not  ₦70,000
+   - A value of 0 means "price not set yet". The planner shows it as
+     "pricing coming soon" and leaves it out of every total. It never
+     treats 0 as free.
+   - School fees are PER TERM, PER CHILD. Creche is PER MONTH.
+   - One-time items (uniform, books, others) are PER CHILD, charged once.
+   ============================================================================ */
+const PRICE_LIST = {
+
+  pricesAsOf: "2026/2027 session",   // shown to parents, e.g. "2026/2027 session, Term 2"
+
+  // ---------- SCHOOL FEES (per child, per term) ----------
+  // Returning students, Term 1
+  term1Returning: { prekg: 26000, kg: 28500, primary: 33500, secondary: 46000 },
+  // New students, Term 1 (includes Registration/Admission and Dossier)
+  term1New:       { prekg: 33000, kg: 35500, primary: 40500, secondary: 53000 },
+  // Term 2, everyone (includes PTA, Pre-KG and above)
+  term2:          { prekg: 29000, kg: 31500, primary: 36500, secondary: 49000 },
+  // Term 3, everyone
+  term3:          { prekg: 26000, kg: 28500, primary: 33500, secondary: 46000 },
+  // Tuition only (used ONLY for the 4+ children discount)
+  tuitionOnly:    { prekg: 20000, kg: 22500, primary: 27500, secondary: 40000 },
+
+  // ---------- CRECHE (per child, per MONTH) ----------
+  crecheMonthly: 10000,
+
+  // ---------- AFTER SCHOOL ACTIVITIES (per child, every term) ----------
+  activities:     { prekg: 9000,  kg: 9000,  primary: 9000,  secondary: 12000 },
+
+  // ---------- ONE-TIME ITEMS (per child, charged once) ----------
+  // Uniform and School Wears (Uniform, Sportwear, Shoes, Cardigan, Stockings)
+  uniform:        { prekg: 56000, kg: 56500, primary: 70000, secondary: 70000 },
+  // Books — 0 = coming soon
+  books:          { prekg: 0,     kg: 0,     primary: 0,     secondary: 0 },
+  // Others — Creche: hygiene items; other classes: Sanitary/Vocation/Computer/Lab. 0 = coming soon
+  others:         { creche: 0, prekg: 0, kg: 0, primary: 0, secondary: 0 },
+};
+/* ========================== END PRICE LIST ================================ */
+
+/* ============================================================================
+   CONFIG — every adjustable number lives here, in plain English.
+   Open this file in any text editor to change these; no rebuild, no need
+   to come back to Claude for ordinary number or wording adjustments.
+   ============================================================================ */
+const CONFIG = {
+
+  incomeBands: {
+    "under50":  { label: "Under ₦50,000",      low: 20000,  mid: 35000,  high: 50000  },
+    "50-150":   { label: "₦50,000 – ₦150,000",  low: 50000,  mid: 100000, high: 150000 },
+    "150-300":  { label: "₦150,000 – ₦300,000", low: 150000, mid: 225000, high: 300000 },
+    "300-500":  { label: "₦300,000 – ₦500,000", low: 300000, mid: 400000, high: 500000 },
+    "500plus":  { label: "₦500,000+",           low: 500000, mid: 650000, high: 800000 },
+  },
+
+  monthsPerTerm: 4,      // 3 school months + 1 holiday month
+  termsPerSession: 3,
+  thresholds: { comfortable: 0.15, sustainable: 0.25, stretched: 0.40 },
+
+  whatsapp: {
+    number: "2349071564558", // EduSure WhatsApp (+234 907 156 4558), digits only, no "+"
+    message: "Hi, I'd like to know more about EduSure.",
+  },
+
+  // ----------------------------------------------------------------------
+  // EDUSURE PAYMENT ARRANGEMENT — Stars National School policy (v0.14).
+  // Shown to Stars National parents only. Other schools see "Pay in full"
+  // and "Save ahead" only, since the 50% rule is Stars National's policy.
+  // Change these numbers here if the policy changes.
+  // ----------------------------------------------------------------------
+  arrangement: {
+    upfrontShare: 0.50,        // share of the term's fees due by resumption day
+    instalmentWeeks: [4, 8],   // balance split equally across these weeks of term
+    graceDays: 7,              // grace period on any instalment
+  },
+
+  // ----------------------------------------------------------------------
+  // STARS NATIONAL SCHOOL — real published figures, 2026/2027 session.
+  //
+  // IMPORTANT: Creche is billed MONTHLY (₦10,000/month), not termly like
+  // every other class. Every other class's School Fees figures below are
+  // PER TERM. The code converts Creche's monthly rate to a term-equivalent
+  // automatically — don't convert it yourself when updating this number.
+  // Creche is NOT part of the 50% arrangement — it stays monthly.
+  //
+  // A value of 0 means "not yet priced" and is treated as pending
+  // everywhere (disabled checkbox, "pricing coming soon"), never as free.
+  // ----------------------------------------------------------------------
+  starsNational: {
+    adminPhones: ["+234 707 187 0540", "+234 707 806 2062"], // School Administration
+
+    classes: [
+      { key: "creche",    name: "Creche",           waiverEligible: false, billing: "monthly",
+        hasClothing: false, hasActivities: false, hasBooks: false, hasOthers: true },
+      { key: "prekg",     name: "Pre-KG",            waiverEligible: true,  billing: "termly",
+        hasClothing: true,  hasActivities: true,  hasBooks: true,  hasOthers: true },
+      { key: "kg",        name: "KG 1–3",            waiverEligible: true,  billing: "termly",
+        hasClothing: true,  hasActivities: true,  hasBooks: true,  hasOthers: true },
+      { key: "primary",   name: "LB1–MB2 (Pry 1–6)", waiverEligible: true,  billing: "termly",
+        hasClothing: true,  hasActivities: true,  hasBooks: true,  hasOthers: true },
+      { key: "secondary", name: "UB1–UB3 (JSS 1–3)", waiverEligible: true,  billing: "termly",
+        hasClothing: true,  hasActivities: true,  hasBooks: true,  hasOthers: true },
+    ],
+
+    // ALL PRICES come from PRICE_LIST at the top of this script.
+    // Edit prices there, not here.
+    creche: { monthlyFee: PRICE_LIST.crecheMonthly }, // no PTA, no activities, no clothing, no books
+    term1: { returning: PRICE_LIST.term1Returning, newStudent: PRICE_LIST.term1New },
+    term2All: PRICE_LIST.term2,   // includes PTA (Pre-KG and above; Creche never pays PTA)
+    term3All: PRICE_LIST.term3,
+    activities: PRICE_LIST.activities, // not available for Creche
+    clothing: PRICE_LIST.uniform,      // one-time; not available for Creche
+    books: PRICE_LIST.books,           // one-time; not available for Creche
+    others: PRICE_LIST.others,         // one-time; available for every class incl. Creche
+    tuitionOnly: PRICE_LIST.tuitionOnly, // used ONLY for the multi-child discount
+
+    // Multi-child discount: families with 4+ enrolled children get one
+    // child's tuition waived — the cheapest eligible (non-Creche) class
+    // present. The waiver is applied EVERY term (Term 1, 2, and 3), since
+    // tuition is charged every term — not a one-time reduction.
+    discountThreshold: 4,
+  },
+};
+/* ========================== END CONFIG ==================================== */
+
+function fmtN(n){ return "₦" + Math.round(n).toLocaleString("en-NG"); }
+function waLink(){ return `https://wa.me/${CONFIG.whatsapp.number}?text=${encodeURIComponent(CONFIG.whatsapp.message)}`; }
+function adminPhonesText(){ return CONFIG.starsNational.adminPhones.join(" or "); }
+function adminPhonesLinks(){
+  return CONFIG.starsNational.adminPhones
+    .map(p => `<a href="tel:${p.replace(/\s/g,"")}">${p}</a>`).join(" or ");
+}
+
+function classify(ar){
+  const T = CONFIG.thresholds;
+  if (ar <= T.comfortable) return { label: "Comfortably manageable", cls: "green" };
+  if (ar <= T.sustainable) return { label: "Manageable, with a little care", cls: "green" };
+  if (ar <= T.stretched)   return { label: "This would be a stretch right now", cls: "amber" };
+  return { label: "This would be very tight right now", cls: "clay" };
+}
+function classifyWithRisk(ar, riskFlags){
+  const base = classify(ar);
+  if (riskFlags >= 2 && base.cls === "green") {
+    return { label: "This would be a stretch right now", cls: "amber", adjusted: true };
+  }
+  return base;
+}
+
+/* ============================== UI WIRING ================================= */
+
+function onSchoolChange(){
+  const school = document.getElementById('school').value;
+  document.getElementById('starsModeWrap').style.display = school === "pilot" ? "block" : "none";
+  updateSchoolHint();
+  updatePlannedHint();
+  if (school === "pilot") {
+    buildClassRows();
+    buildServiceChecks();
+  }
+  onModeChange();
+}
+
+function onModeChange(){
+  const school = document.getElementById('school').value;
+  const mode = document.getElementById('starsMode').value;
+  const showBreakdown = school === "pilot" && mode === "breakdown";
+  document.getElementById('breakdownWrap').style.display = showBreakdown ? "block" : "none";
+  document.getElementById('lumpSumWrap').style.display = showBreakdown ? "none" : "block";
+}
+
+function updateSchoolHint(){
+  const school = document.getElementById('school').value;
+  const el = document.getElementById('schoolHint');
+  el.textContent = school === "pilot"
+    ? "Stars National School published fee figures are used automatically for the computation. Pick how you'd like to plan below."
+    : "We don't have this school's fee structure, so this is a personal-planning estimate only — please confirm exact costs with the school directly.";
+}
+
+function updatePlannedHint(){
+  const school = document.getElementById('school').value;
+  const el = document.getElementById('plannedHint');
+  el.textContent = school === "pilot"
+    ? "This is money you're already planning to find one way or another. The only question is where it goes: save it yourself and pay the school when it's due, or save it ahead with EduSure so it's ready when the time comes. Leave blank to skip."
+    : "This is money you're already planning to find one way or another. The only question is where it goes: save it yourself and pay the school when it's due, or plan ahead so it's ready when the time comes. Leave blank to skip.";
+}
+
+function buildClassRows(){
+  const wrap = document.getElementById('classRows');
+  wrap.innerHTML = CONFIG.starsNational.classes.map(c => `
+    <div class="class-row">
+      <label class="class-row-head"><input type="checkbox" id="cls_${c.key}" onchange="toggleClassCounts('${c.key}')"> ${c.name}</label>
+      <div class="class-counts" id="counts_${c.key}" style="display:none;">
+        <div><label for="ret_${c.key}">Returning children</label><input type="number" id="ret_${c.key}" min="0" value="0"></div>
+        <div><label for="new_${c.key}">New children</label><input type="number" id="new_${c.key}" min="0" value="0"></div>
+      </div>
+    </div>`).join("");
+}
+function toggleClassCounts(key){
+  const checked = document.getElementById('cls_' + key).checked;
+  document.getElementById('counts_' + key).style.display = checked ? "grid" : "none";
+}
+
+function buildServiceChecks(){
+  const SN = CONFIG.starsNational;
+  const services = [
+    { key: "schoolFees", label: "School Fees", mandatory: true, available: true },
+    { key: "clothing",   label: "Uniform and School Wears (Uniform, Sportwear, Shoes, Cardigan, Stockings)", mandatory: false, available: SN.classes.some(c => c.hasClothing) },
+    { key: "activities", label: "After School Activities", mandatory: false, available: SN.classes.some(c => c.hasActivities) },
+    { key: "books",      label: "Books", mandatory: false, available: Object.values(SN.books).some(v => v > 0) },
+    { key: "others",     label: "Others (varies by class — see note below)", mandatory: false, available: Object.values(SN.others).some(v => v > 0) },
+  ];
+  const wrap = document.getElementById('serviceChecks');
+  wrap.innerHTML = services.map(s => {
+    const disabled = s.mandatory ? false : !s.available;
+    const checked = s.mandatory || (s.available && (s.key === "clothing" || s.key === "activities"));
+    const badge = !s.available && !s.mandatory ? `<span class="soon-badge">Coming soon</span>` : "";
+    return `<label class="check-item${disabled ? " disabled" : ""}">
+      <input type="checkbox" id="svc_${s.key}" ${checked ? "checked" : ""} ${(s.mandatory || disabled) ? "disabled" : ""}>
+      ${s.label}${badge}
+    </label>`;
+  }).join("") + `<div class="composition-note">School Fees for returning students covers Tuition and Exam/Development Levy (plus PTA in Term 2 only, for Pre-KG and above). For new students, it also includes Registration/Admission and Dossier fees. "Others" covers hygiene items (Creche) or Sanitary/Vocation/Computer/Lab (other classes) — pricing coming soon either way.</div>`;
+}
+
+function handlePlanClick(){
+  const school = document.getElementById('school').value;
+  const mode = document.getElementById('starsMode').value;
+  if (school === "pilot" && mode === "breakdown") {
+    runStarsBreakdown();
+  } else {
+    runLumpSum();
+  }
+}
+
+function readIncomeInputs(){
+  const bandKey = document.getElementById('income').value;
+  const band = CONFIG.incomeBands[bandKey];
+  const exactVal = parseFloat(document.getElementById('incomeExact').value) || 0;
+  return { bandKey, band, exactVal, usedExact: exactVal > 0 };
+}
+function readCommonInputs(){
+  return {
+    situation: document.getElementById('situation').value,
+    late: document.getElementById('late').checked,
+    borrowed: document.getElementById('borrowed').checked,
+    saves: document.getElementById('saves').checked,
+    planned: parseFloat(document.getElementById('planned').value) || 0,
+  };
+}
+
+/* ===================== SHARED: income comparison & saving check =========== */
+
+function rangeTableBlock(monthly, band){
+  const scenarios = ["low","mid","high"].map(k => {
+    const income = band[k];
+    const ar = monthly / income;
+    return { label:k, income, ar, tl: classify(ar) };
+  });
+  const lowPct = Math.round(scenarios[0].ar*100);
+  const highPct = Math.round(scenarios[2].ar*100);
+  return `<div class="card"><h2>Your range, three ways</h2>
+    <p style="font-size:13.5px;color:var(--ink-soft);margin:-4px 0 14px;">Depending on your monthly income, here's what steady monthly saving could look like for you. Pick whichever range feels closest to your own story.</p>
+    <table class="range"><tr><th>If your income is closer to&hellip;</th><th>Low end (${fmtN(band.low)})</th><th>Middle (${fmtN(band.mid)})</th><th>High end (${fmtN(band.high)})</th></tr>
+    <tr><td>How this feels</td>` +
+    scenarios.map(s => `<td><span class="swatch sw-${s.tl.cls}"></span>${s.tl.label}</td>`).join("") +
+    `</tr><tr><td>Monthly amount</td>` +
+    scenarios.map(s => `<td class="figure">${fmtN(monthly)}</td>`).join("") +
+    `</tr><tr><td>Share of that income</td>` +
+    scenarios.map(s => `<td class="figure">${Math.round(s.ar*100)}%</td>`).join("") +
+    `</tr></table>
+    <p class="range-note">For example, at a monthly income of ${fmtN(band.low)}, saving about ${fmtN(monthly)}/month is about ${lowPct}% of income (${classify(scenarios[0].ar).label.toLowerCase()}), while at ${fmtN(band.high)}/month, the same ${fmtN(monthly)} eases to about ${highPct}% (${classify(scenarios[2].ar).label.toLowerCase()}). Either way, small, steady steps now mean less pressure later.</p>
+    </div>`;
+}
+
+function incomeCompareBlock(monthly, income, usedExact, riskFlags){
+  const ar = monthly / income;
+  const tl = classifyWithRisk(ar, riskFlags);
+  return `<div class="used-basis">We're using ${usedExact ? "the exact income figure you shared" : "the middle of your selected income range"} (${fmtN(income)}/month) to personalize this for you.</div>
+    <div class="result-block ${tl.cls}"><span class="tag">How this compares with your income</span>
+    <h3>${tl.label}</h3>
+    <p><span class="plain">Explanation:</span> ${fmtN(monthly)}/month, spread evenly across the year, is about ${Math.round(ar*100)}% of your income.${tl.adjusted ? " We've kept this reading a little more careful, just to be on the safe side." : ""}</p></div>`;
+}
+
+function yearlyBlock(monthly, yearTotal){
+  return `<div class="result-block green"><span class="tag">Thinking ahead, for the year</span>
+    <h3>Small, steady steps add up</h3>
+    <p><span class="plain">Explanation:</span> setting aside ${fmtN(monthly)} every month, all year round, adds up to about ${fmtN(monthly * 12)} over the year, exactly covering the full academic year's ${fmtN(yearTotal)}. Setting aside a little more than this each month, even a small amount, would always leave something available for whatever comes up next. That's the real goal, always having something set aside for your child's education, term after term.</p></div>`;
+}
+
+function plannedSavingBlock(planned, monthly, schoolKey){
+  if (planned >= monthly) {
+    return `<div class="result-block green"><span class="tag">Checking your planned saving</span>
+      <h3>Your plan covers this in full</h3>
+      <p><span class="plain">Explanation:</span> your planned ${fmtN(planned)}/month meets the ${fmtN(monthly)}/month this plan needs, across the year. Well done.</p></div>`;
+  }
+  const edusureLine = schoolKey === "pilot"
+    ? ` Joining EduSure with what you can contribute now is a good way to start building toward it, one step at a time. Speak with School Administration about an EduSure payment arrangement.`
+    : ``;
+  return `<div class="result-block amber"><span class="tag">Checking your planned saving</span>
+    <h3>A little more each month would cover the year in full</h3>
+    <p><span class="plain">Explanation:</span> your planned saving of ${fmtN(planned)}/month is a good start, but this plan needs about ${fmtN(monthly)}/month, spread across the year, to be fully covered. Raising it to around ${fmtN(monthly)}/month would get you there comfortably.${edusureLine}</p></div>`;
+}
+
+function summaryBlockShared(situation, yearTotal, monthly, schoolKey, planned, extraNote){
+  const isPilot = schoolKey === "pilot";
+  let text = `Planning around ${fmtN(monthly)}/month keeps you on track for the full academic year, about ${fmtN(yearTotal)} across all three terms.`;
+  if (situation === "new_not_ready") {
+    text += isPilot
+      ? ` Since you're enrolling for the first time and still working out this term's fee, you have options: pay in full once you've gathered it, or pay half by resumption and the rest in instalments through an EduSure arrangement with the school.`
+      : ` Since you're enrolling for the first time and still working out this term's fee, you have two paths: pay it as a lump sum once you've gathered it, or start the monthly plan above now so future terms are less of a scramble.`;
+  } else if (situation === "new_ready") {
+    text += ` You already have this term's fee ready, a strong start. Keeping this monthly habit going builds a cushion for future terms.`;
+  }
+  if (planned > 0 && planned < monthly) {
+    text += isPilot
+      ? ` Right now, your stated planned saving is below what this plan needs. An EduSure arrangement with the school, starting with what you can contribute today, is a comfortable way to start closing that gap.`
+      : ` Right now, your stated planned saving is below what this plan needs, worth revisiting how much you can realistically set aside.`;
+  }
+  if (extraNote) text += ` ${extraNote}`;
+  const id = "summaryText" + Date.now();
+  return `<div class="summary-block"><span class="tag">Summary</span><h3>What this means for you</h3><p id="${id}">${text}</p><button class="ghost" id="copyBtn" onclick="copySummary('${id}')">Copy this summary</button></div>`;
+}
+
+/* ======================= WAYS TO PAY (new in v0.14) ======================== */
+/*
+   terms: [{ label, total, creche }]
+     total  = everything due for that term (school fees + activities, after
+              any multi-child discount), INCLUDING any Creche portion
+     creche = the Creche portion of that term (stays monthly, not part of 50%)
+   onetime: one-time items (uniform, books, others, extras) — always upfront
+*/
+function computePaymentOptions(t){
+  const A = CONFIG.arrangement;
+  const months = CONFIG.monthsPerTerm;
+  const eligible = Math.max(0, t.total - t.creche);
+  const upfront = eligible * A.upfrontShare;
+  const balance = eligible - upfront;
+  const instalment = balance / A.instalmentWeeks.length;
+  return {
+    label: t.label,
+    total: t.total,
+    creche: t.creche,
+    crecheMonthly: t.creche / months,
+    eligible,
+    upfront,
+    instalment,
+    preSaveForUpfront: upfront / months,  // to have the 50% ready by resumption
+    saveAheadMonthly: t.total / months,   // to have the full term ready by resumption
+  };
+}
+
+function waysToPayBlock(terms, onetime, schoolKey, income){
+  const isPilot = schoolKey === "pilot";
+  const A = CONFIG.arrangement;
+  const months = CONFIG.monthsPerTerm;
+  const rows = terms.map(computePaymentOptions);
+  if (!rows.length || rows.every(r => r.total <= 0)) return "";
+
+  // Show the cards for the heaviest term, so parents see the toughest case.
+  const ref = rows.reduce((a, b) => (b.total > a.total ? b : a), rows[0]);
+  const refName = rows.length > 1 ? ref.label : "each term";
+  const hasCreche = ref.creche > 0 && isPilot;
+  const crecheLine = hasCreche ? `<li><span>Creche, monthly</span><span class="amt">${fmtN(ref.crecheMonthly)}</span></li>` : "";
+
+  const pctLine = (amt) => income > 0
+    ? `<span class="pct">About ${Math.round(amt / income * 100)}% of a month's income</span>` : "";
+
+  const pctA = ref.total;
+  const peakB = ref.upfront + (hasCreche ? ref.crecheMonthly : 0);
+  const peakC = ref.saveAheadMonthly;
+
+  const cardA = `<div class="opt a"><span class="opt-tag">Option 1</span>
+      <h3>Pay in full at resumption</h3>
+      <ul class="steps">
+        <li><span>On resumption day</span><span class="amt">${fmtN(ref.total)}</span></li>
+      </ul>
+      <p class="opt-note">The whole term's fees, all at once.</p>
+      <div class="peak">Biggest single payment<span class="big">${fmtN(pctA)}</span>${pctLine(pctA)}</div>
+    </div>`;
+
+  const w = A.instalmentWeeks;
+  const cardB = `<div class="opt b"><span class="opt-tag">Option 2 · EduSure arrangement</span>
+      <h3>Half by resumption, the rest in instalments</h3>
+      <ul class="steps">
+        <li><span>By resumption (${Math.round(A.upfrontShare*100)}%)</span><span class="amt">${fmtN(ref.upfront)}</span></li>
+        ${w.map(wk => `<li><span>By Week ${wk}</span><span class="amt">${fmtN(ref.instalment)}</span></li>`).join("")}
+        ${crecheLine}
+      </ul>
+      <p class="opt-note">To have the first half ready, set aside about <strong>${fmtN(ref.preSaveForUpfront)}/month</strong> in the ${months} months before resumption.</p>
+      <div class="peak">Biggest single payment<span class="big">${fmtN(peakB)}</span>${pctLine(peakB)}</div>
+    </div>`;
+
+  const cardC = `<div class="opt c"><span class="opt-tag">Option ${isPilot ? 3 : 2}</span>
+      <h3>Save ahead, month by month</h3>
+      <ul class="steps">
+        <li><span>Each month, for ${months} months before</span><span class="amt">${fmtN(ref.saveAheadMonthly)}</span></li>
+        <li><span>On resumption day</span><span class="amt">Already covered</span></li>
+      </ul>
+      <p class="opt-note">You arrive at resumption with the full term ready${isPilot ? `, well above the ${Math.round(A.upfrontShare*100)}% needed` : ""}.</p>
+      <div class="peak">Biggest single payment<span class="big">${fmtN(peakC)}</span>${pctLine(peakC)}</div>
+    </div>`;
+
+  const cards = isPilot
+    ? `<div class="opt-grid">${cardA}${cardB}${cardC}</div>`
+    : `<div class="opt-grid two">${cardA}${cardC}</div>`;
+
+  const insight = `<div class="insight"><span class="tag">What this shows</span>
+      Every option adds up to the same <strong>${fmtN(ref.total)}</strong> for ${refName}. <strong>No interest, no extra charge.</strong> The only thing that changes is <strong>when</strong> the money leaves your pocket, and how big each payment is. Saving ahead turns your biggest payment, ${fmtN(ref.total)}, into ${months} smaller ones of ${fmtN(ref.saveAheadMonthly)}.${isPilot ? ` Even the instalment option works best when you save a little ahead, because the first half is due on resumption day.` : ""}
+    </div>`;
+
+  // Term-by-term schedule
+  let schedule = "";
+  if (rows.length > 1) {
+    const headB = isPilot
+      ? `<th class="grp-b">By resumption</th>${w.map(wk => `<th class="grp-b">Week ${wk}</th>`).join("")}`
+      : "";
+    schedule = `<h3 style="font-family:'Fraunces',serif;font-size:16.5px;color:var(--navy-deep);margin:4px 0 8px;">Term by term</h3>
+      <div style="overflow-x:auto;">
+      <table class="schedule"><tr><th>Term</th><th>Option 1: pay in full</th>${headB}<th class="grp-c">Save ahead, per month</th></tr>` +
+      rows.map(r => `<tr><td>${r.label}</td><td class="figure">${fmtN(r.total)}</td>` +
+        (isPilot ? `<td class="figure">${fmtN(r.upfront)}</td>${w.map(() => `<td class="figure">${fmtN(r.instalment)}</td>`).join("")}` : "") +
+        `<td class="figure">${fmtN(r.saveAheadMonthly)}</td></tr>`).join("") +
+      `</table></div>
+      <p class="range-note">${isPilot ? `Blue columns are Option 2 (the EduSure arrangement). ` : ""}"Save ahead, per month" is what to set aside in each of the ${months} months before that term begins.${isPilot && rows.some(r => r.creche > 0) ? ` Creche fees stay monthly (${fmtN(rows[0].crecheMonthly)}/month) and are not part of the ${Math.round(A.upfrontShare*100)}% arrangement, so they're left out of the blue columns.` : ""}</p>`;
+  } else if (hasCreche) {
+    schedule = `<p class="range-note">Creche fees stay monthly (${fmtN(ref.crecheMonthly)}/month) and are not part of the ${Math.round(A.upfrontShare*100)}% arrangement.</p>`;
+  }
+
+  const onetimeNote = onetime > 0
+    ? `<p class="range-note"><strong>One-time items</strong> (Uniform and School Wears, Books, Others, and anything you added), ${fmtN(onetime)} in total, are paid in full when bought and are not part of the instalments. To save ahead for them too, set aside about ${fmtN(onetime / months)}/month in the ${months} months before you buy them.</p>`
+    : "";
+
+  const rules = isPilot ? `<div class="rules">
+      <h3>The EduSure arrangement at Stars National School</h3>
+      <ul>
+        <li>At least <strong>${Math.round(A.upfrontShare*100)}%</strong> of the term's fees is paid by <strong>resumption day</strong>.</li>
+        <li>The balance is paid in instalments, fully paid by <strong>Week ${w[w.length-1]}</strong>.</li>
+        <li>Saving ahead is always welcome, and counts towards your ${Math.round(A.upfrontShare*100)}%.</li>
+        <li>Each instalment has a <strong>${A.graceDays}-day grace period</strong>.</li>
+        <li>Families who keep to an approved arrangement have their children <strong>shielded from routine school-fee drives</strong>. If payments fall below the agreed schedule, that protection no longer applies.</li>
+        <li>Fallen behind? Protection <strong>returns once you're back on schedule</strong>.</li>
+        <li>Any balance must be <strong>cleared before the next term begins</strong>. It can't be carried forward.</li>
+        <li>No interest. Not a loan, a plan.</li>
+      </ul>
+      <p class="fine">This planner does not approve an arrangement. To set one up, speak with School Administration on ${adminPhonesLinks()}.</p>
+    </div>` : "";
+
+  return `<div class="card"><p class="ways-head">Same fees. No interest. ${isPilot ? "Three" : "Two"} ways to get there.</p>
+    <p class="ways-sub">Here's how your ${refName === "each term" ? "term's fees" : `${ref.label} fees`} could be paid, depending on how your income comes in.${rows.length > 1 ? ` We've used ${ref.label}, your heaviest term, so you can see the toughest case.` : ""}</p>
+    ${cards}
+    ${insight}
+    ${schedule}
+    ${onetimeNote}
+    ${rules}
+  </div>`;
+}
+
+function incomeFor(bandKey, band, exactVal, usedExact){
+  return usedExact ? exactVal : (bandKey !== "unknown" ? band.mid : 0);
+}
+
+/* ============================ LUMP SUM PATH ================================ */
+
+function runLumpSum(){
+  const schoolKey = document.getElementById('school').value;
+  const total = parseFloat(document.getElementById('fee').value) || 0;
+  const { bandKey, band, exactVal, usedExact } = readIncomeInputs();
+  const { situation, late, borrowed, saves, planned } = readCommonInputs();
+
+  const out = document.getElementById('output');
+  out.style.display = 'block';
+
+  if (total <= 0) {
+    out.innerHTML = `<div class="card"><p style="color:var(--clay);font-weight:600;margin:0;">Enter the amount you'd like to plan around to see your plan.</p></div>` + platformAwarenessBlock(schoolKey);
+    return;
+  }
+
+  const monthly = total / CONFIG.monthsPerTerm;
+  const yearTotal = monthly * 12; // this figure repeats every term, so it's already a year-round rate
+  const riskFlags = (late?1:0) + (borrowed?1:0);
+  const income = incomeFor(bandKey, band, exactVal, usedExact);
+
+  let html = `<div class="youpay">The savings suggestions below are based on the ${fmtN(total)}/term ${schoolKey === "pilot" ? "Stars National School fees for your selection above" : "school fees amount you entered above"}. Since this figure typically repeats every term, this is already a year-round monthly plan, not just a one-term calculation.</div>`;
+
+  if (schoolKey !== "pilot") {
+    html += `<div class="disclaimer-note"><strong>Please note:</strong> since we don't have this school's official fee structure, this planner gives you a personal estimate for your own planning purposes only. Please get in touch with the school directly to confirm exactly what they offer and what it costs, then you're welcome to return here for further planning.</div>`;
+  }
+
+  html += waysToPayBlock([{ label: "Each term", total, creche: 0 }], 0, schoolKey, income);
+
+  if (!usedExact && bandKey !== "unknown") html += rangeTableBlock(monthly, band);
+
+  if (income > 0) {
+    html += incomeCompareBlock(monthly, income, usedExact, riskFlags);
+    html += yearlyBlock(monthly, yearTotal);
+  }
+  if (planned > 0) html += plannedSavingBlock(planned, monthly, schoolKey);
+  if (saves) html += `<p style="font-size:13.5px;color:var(--green);margin:4px 0 0;">Already setting money aside for school costs, that habit puts you ahead.</p>`;
+
+  if (income > 0) html += summaryBlockShared(situation, yearTotal, monthly, schoolKey, planned, null);
+  html += platformAwarenessBlock(schoolKey);
+  html += disclaimerBlock(schoolKey);
+  out.innerHTML = html;
+  out.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+/* ================== BREAKDOWN PATH (Stars National only) ================== */
+
+function computeStarsBreakdown(){
+  const SN = CONFIG.starsNational;
+  const checkedServices = {
+    clothing: document.getElementById('svc_clothing') ? document.getElementById('svc_clothing').checked : false,
+    activities: document.getElementById('svc_activities') ? document.getElementById('svc_activities').checked : false,
+    books: document.getElementById('svc_books') ? document.getElementById('svc_books').checked : false,
+    others: document.getElementById('svc_others') ? document.getElementById('svc_others').checked : false,
+  };
+
+  const classRows = [];
+  let term1Raw = 0, term2Raw = 0, term3Raw = 0;
+  let crecheTerm = 0; // Creche portion of each term (same every term)
+  let onetimeTotal = 0;
+  let totalChildren = 0;
+  const eligiblePresent = [];
+  const onetimeNotes = [];
+
+  SN.classes.forEach(c => {
+    const included = document.getElementById('cls_' + c.key).checked;
+    if (!included) return;
+    const retCount = parseInt(document.getElementById('ret_' + c.key).value, 10) || 0;
+    const newCount = parseInt(document.getElementById('new_' + c.key).value, 10) || 0;
+    const count = retCount + newCount;
+    if (count === 0) return;
+
+    totalChildren += count;
+    if (c.waiverEligible && count > 0) eligiblePresent.push(c);
+
+    // Per-row components, tracked individually so the "What's included"
+    // breakdown can show exactly what was added, not just a lump sum.
+    let schoolFees1 = 0, schoolFees2 = 0, schoolFees3 = 0, activitiesAmt = 0;
+    let clothingAmt = 0, booksAmt = 0, othersAmt = 0;
+    let booksPending = false, othersPending = false;
+
+    if (c.billing === "monthly") {
+      // Creche: flat monthly rate converted to a term-equivalent, same
+      // every term, no PTA, no activities, no clothing, no books.
+      const termlyFee = SN.creche.monthlyFee * CONFIG.monthsPerTerm;
+      schoolFees1 = schoolFees2 = schoolFees3 = termlyFee * count;
+      crecheTerm += termlyFee * count;
+    } else {
+      schoolFees1 = (retCount * SN.term1.returning[c.key]) + (newCount * SN.term1.newStudent[c.key]);
+      schoolFees2 = count * SN.term2All[c.key]; // includes PTA
+      schoolFees3 = count * SN.term3All[c.key];
+
+      if (c.hasActivities && checkedServices.activities) {
+        activitiesAmt = SN.activities[c.key] * count;
+      }
+      if (c.hasClothing && checkedServices.clothing) {
+        clothingAmt = SN.clothing[c.key] * count;
+      }
+      if (c.hasBooks && checkedServices.books) {
+        const rate = SN.books[c.key];
+        if (rate > 0) { booksAmt = rate * count; }
+        else { booksPending = true; onetimeNotes.push(`Books for ${c.name} — pricing coming soon`); }
+      }
+    }
+    if (c.hasOthers && checkedServices.others) {
+      const rate = c.key === "creche" ? SN.others.creche : SN.others[c.key];
+      if (rate > 0) { othersAmt = rate * count; }
+      else { othersPending = true; onetimeNotes.push(`Others for ${c.name} — pricing coming soon`); }
+    }
+
+    const t1 = schoolFees1 + activitiesAmt;
+    const t2 = schoolFees2 + activitiesAmt;
+    const t3 = schoolFees3 + activitiesAmt;
+    const rowOnetime = clothingAmt + booksAmt + othersAmt;
+
+    term1Raw += t1; term2Raw += t2; term3Raw += t3;
+    onetimeTotal += rowOnetime;
+    classRows.push({
+      class: c, retCount, newCount, count,
+      schoolFees1, schoolFees2, schoolFees3, activitiesAmt,
+      clothingAmt, booksAmt, othersAmt, booksPending, othersPending,
+      term1: t1, term2: t2, term3: t3, onetime: rowOnetime,
+    });
+  });
+
+  const extra = parseFloat(document.getElementById('extra').value) || 0;
+
+  let discount = 0, discountClass = null;
+  if (totalChildren >= SN.discountThreshold && eligiblePresent.length > 0) {
+    discountClass = eligiblePresent.reduce((cheapest, c) => SN.tuitionOnly[c.key] < SN.tuitionOnly[cheapest.key] ? c : cheapest, eligiblePresent[0]);
+    discount = SN.tuitionOnly[discountClass.key];
+  }
+
+  const term1Final = Math.max(0, term1Raw - discount);
+  const term2Final = Math.max(0, term2Raw - discount);
+  const term3Final = Math.max(0, term3Raw - discount);
+  const yearTotal = term1Final + term2Final + term3Final + onetimeTotal + extra;
+
+  return { classRows, onetimeTotal, onetimeNotes, extra, term1Final, term2Final, term3Final, crecheTerm, yearTotal, totalChildren, discount, discountClass };
+}
+
+// Works out what each school-fee figure contains, from the PRICE_LIST:
+//   Tuition                      = tuitionOnly
+//   Exam/Development Levy        = Term 3 fee  - Tuition
+//   PTA (Term 2 only)            = Term 2 fee  - Term 3 fee
+//   Registration/Admission+Dossier (new students, Term 1)
+//                                = Term 1 new  - Term 1 returning
+// If a figure doesn't work out to a positive amount (e.g. prices were
+// changed unevenly), the label is shown without an amount, never a wrong one.
+function feeParts(key){
+  const SN = CONFIG.starsNational;
+  const pos = (v) => (v > 0 ? v : 0);
+  const tuition = pos(SN.tuitionOnly[key]);
+  return {
+    tuition,
+    levy: tuition > 0 ? pos(SN.term3All[key] - tuition) : 0,
+    pta: pos(SN.term2All[key] - SN.term3All[key]),
+    admission: pos(SN.term1.newStudent[key] - SN.term1.returning[key]),
+  };
+}
+
+// Builds the expandable "What's included" detail for one class row, showing
+// exactly how its Term 1 / Term 2 / Term 3 and one-time figures were built.
+function classCompositionHTML(r){
+  const SN = CONFIG.starsNational;
+  const c = r.class;
+  const lines = [];
+
+  const p = feeParts(c.key);
+  const sub = (txt) => `<br><span style="color:var(--ink-soft);font-size:12.5px;">(${txt})</span>`;
+  const amt = (v) => (v > 0 ? ` ${fmtN(v)}` : "");
+
+  if (c.billing === "monthly") {
+    lines.push(`School Fees: ${fmtN(SN.creche.monthlyFee)}/month &times; 4 months &times; ${r.count} ${r.count === 1 ? "child" : "children"} = ${fmtN(r.schoolFees1)} — the same amount every term, since Creche is billed monthly rather than termly` +
+      sub(`Creche care only. No PTA, no activities, no uniform or books`));
+  } else {
+    const baseTxt = `Tuition${amt(p.tuition)} + Exam/Development Levy${amt(p.levy)}`;
+    const t1Parts = [];
+    if (r.retCount > 0) t1Parts.push(`${r.retCount} returning &times; ${fmtN(SN.term1.returning[c.key])}`);
+    if (r.newCount > 0) t1Parts.push(`${r.newCount} new &times; ${fmtN(SN.term1.newStudent[c.key])}`);
+    const t1Notes = [];
+    if (r.retCount > 0) t1Notes.push(`Returning: ${baseTxt}`);
+    if (r.newCount > 0) t1Notes.push(`New: ${baseTxt} + Registration/Admission and Dossier${amt(p.admission)}`);
+    lines.push(`School Fees, Term 1: ${t1Parts.join(" + ")} = ${fmtN(r.schoolFees1)}` + sub(t1Notes.join("; ")));
+    lines.push(`School Fees, Term 2: ${r.count} &times; ${fmtN(SN.term2All[c.key])} = ${fmtN(r.schoolFees2)}` + sub(`${baseTxt} + PTA${amt(p.pta)}`));
+    lines.push(`School Fees, Term 3: ${r.count} &times; ${fmtN(SN.term3All[c.key])} = ${fmtN(r.schoolFees3)}` + sub(baseTxt));
+  }
+
+  if (r.activitiesAmt > 0) {
+    lines.push(`After School Activities: ${fmtN(SN.activities[c.key])} &times; ${r.count} = ${fmtN(r.activitiesAmt)}, added every term` + sub(`Extra lessons after school hours`));
+  }
+
+  const onetimeParts = [];
+  const othersTxt = c.key === "creche" ? "Hygiene and personal-care items" : "Sanitary, Vocation, Computer and Lab";
+  if (r.clothingAmt > 0) onetimeParts.push(`Uniform and School Wears: ${fmtN(SN.clothing[c.key])} &times; ${r.count} = ${fmtN(r.clothingAmt)}, charged once` + sub(`Uniform, Sportwear, Shoes, Cardigan, Stockings`));
+  if (r.booksAmt > 0) onetimeParts.push(`Books: ${fmtN(SN.books[c.key])} &times; ${r.count} = ${fmtN(r.booksAmt)}, charged once` + sub(`Textbooks and workbooks for the class`));
+  if (r.booksPending) onetimeParts.push(`Books: pricing coming soon — not included in any total yet`);
+  if (r.othersAmt > 0) onetimeParts.push(`Others: ${fmtN(c.key === "creche" ? SN.others.creche : SN.others[c.key])} &times; ${r.count} = ${fmtN(r.othersAmt)}, charged once` + sub(othersTxt));
+  if (r.othersPending) onetimeParts.push(`Others: pricing coming soon — not included in any total yet` + sub(othersTxt));
+
+  const allLines = lines.concat(onetimeParts);
+
+  return `<details class="composition-detail"><summary>What's included for ${c.name}</summary>
+    <ul>${allLines.map(l => `<li>${l}</li>`).join("")}</ul>
+    ${r.onetime > 0 ? `<p class="onetime-total">One-time items for ${c.name}: <strong>${fmtN(r.onetime)}</strong> in total — charged once for the year, not every term.</p>` : ""}
+  </details>`;
+}
+
+function runStarsBreakdown(){
+  const schoolKey = "pilot";
+  const { bandKey, band, exactVal, usedExact } = readIncomeInputs();
+  const { situation, late, borrowed, saves, planned } = readCommonInputs();
+
+  const plan = computeStarsBreakdown();
+  const out = document.getElementById('output');
+  out.style.display = 'block';
+
+  if (plan.classRows.length === 0) {
+    out.innerHTML = `<div class="card"><p style="color:var(--clay);font-weight:600;margin:0;">Select at least one class and enter a child count to see your plan.</p></div>` + platformAwarenessBlock(schoolKey);
+    return;
+  }
+
+  let html = `<div class="card"><h2>Your Stars National School plan, by class</h2>
+    <p style="font-size:12px;color:var(--ink-soft);margin:-8px 0 10px;font-style:italic;">Prices as of the ${PRICE_LIST.pricesAsOf}.</p>
+    <p style="font-size:13px;color:var(--ink-soft);margin:-6px 0 14px;">Term 1, Term 2, and Term 3 are each that term's School Fees plus After School Activities, where selected. One-time items — like Uniform and School Wears — are charged once for the year, not every term. Tap "What's included" under a class for the exact figures behind its numbers.</p>
+    <div style="overflow-x:auto;">
+    <table class="breakdown"><tr><th>Class</th><th>Returning</th><th>New</th><th>Term 1</th><th>Term 2</th><th>Term 3</th><th>One-time</th></tr>` +
+    plan.classRows.map(r => `<tr><td>${r.class.name}</td><td>${r.retCount}</td><td>${r.newCount}</td><td class="figure">${fmtN(r.term1)}</td><td class="figure">${fmtN(r.term2)}</td><td class="figure">${fmtN(r.term3)}</td><td class="figure">${fmtN(r.onetime)}</td></tr>`).join("") +
+    `</table>
+    </div>` +
+    plan.classRows.map(r => classCompositionHTML(r)).join("") +
+    `${plan.onetimeNotes.length ? `<p style="font-size:12px;color:var(--ink-soft);margin-top:8px;">${plan.onetimeNotes.join('; ')}</p>` : ""}
+    </div>`;
+
+  html += `<div class="card"><h2>Your full academic year</h2>
+    <table class="yearview"><tr><th>Term 1</th><th>Term 2</th><th>Term 3</th><th>One-time items</th><th>Full year</th></tr>
+    <tr><td class="figure">${fmtN(plan.term1Final)}</td><td class="figure">${fmtN(plan.term2Final)}</td><td class="figure">${fmtN(plan.term3Final)}</td><td class="figure">${fmtN(plan.onetimeTotal + plan.extra)}</td><td class="figure">${fmtN(plan.yearTotal)}</td></tr>
+    </table>
+    <p class="range-note">Term 1 is usually the heaviest, since it's typically when Uniform and School Wears and any newly-needed Books are purchased. Terms 2 and 3 are lighter, mostly ongoing School Fees and Activities. Planning around the full year, rather than just Term 1, is what keeps things manageable all the way through.</p>
+    <p class="range-note" style="margin-top:8px;">"One-time items" here is every class's Uniform and School Wears, Books, and Others added together${plan.extra > 0 ? `, plus the ${fmtN(plan.extra)} you added under "Anything else to add"` : ""} — see "What's included" under each class above for the exact figures behind this number.</p>
+    </div>`;
+
+  html += discountMessageBlock(plan);
+
+  const income = incomeFor(bandKey, band, exactVal, usedExact);
+  html += waysToPayBlock([
+    { label: "Term 1", total: plan.term1Final, creche: plan.crecheTerm },
+    { label: "Term 2", total: plan.term2Final, creche: plan.crecheTerm },
+    { label: "Term 3", total: plan.term3Final, creche: plan.crecheTerm },
+  ], plan.onetimeTotal + plan.extra, schoolKey, income);
+
+  const monthly = plan.yearTotal / 12;
+  const riskFlags = (late?1:0) + (borrowed?1:0);
+
+  if (!usedExact && bandKey !== "unknown") html += rangeTableBlock(monthly, band);
+
+  if (income > 0) {
+    html += incomeCompareBlock(monthly, income, usedExact, riskFlags);
+    html += yearlyBlock(monthly, plan.yearTotal);
+  }
+  if (planned > 0) html += plannedSavingBlock(planned, monthly, schoolKey);
+  if (saves) html += `<p style="font-size:13.5px;color:var(--green);margin:4px 0 0;">Already setting money aside for school costs, that habit puts you ahead.</p>`;
+
+  const extraNote = plan.discount > 0 ? "This already includes your multi-child discount, applied every term." : null;
+  html += summaryBlockShared(situation, plan.yearTotal, monthly, schoolKey, planned, extraNote);
+  html += platformAwarenessBlock(schoolKey);
+  html += disclaimerBlock(schoolKey);
+  out.innerHTML = html;
+  out.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function discountMessageBlock(plan){
+  if (plan.discount > 0) {
+    return `<div class="result-block green"><span class="tag">Multi-child discount applied</span>
+      <h3>Good news, your total already includes it</h3>
+      <p>Families with ${CONFIG.starsNational.discountThreshold} or more children at Stars National School get one child's tuition waived, every term, for as long as they remain enrolled with 4 or more children. Because you have ${plan.totalChildren} children with us, <strong>${plan.discountClass.name}</strong>'s tuition (${fmtN(CONFIG.starsNational.tuitionOnly[plan.discountClass.key])} per term) has been waived across all three terms above. Questions about this or other offers? Call or WhatsApp School Administration on ${adminPhonesText()}.</p></div>`;
+  }
+  if (plan.totalChildren === CONFIG.starsNational.discountThreshold - 1) {
+    return `<div class="result-block amber"><span class="tag">Almost there</span>
+      <h3>One more enrolled child unlocks a free tuition waiver</h3>
+      <p>Families with ${CONFIG.starsNational.discountThreshold} or more children at Stars National School get one child's tuition waived, every term. You're one child away.</p></div>`;
+  }
+  return "";
+}
+
+/* ============================ SHARED HELPERS =============================== */
+
+function copySummary(id){
+  const el = document.getElementById(id);
+  const text = el.innerText;
+  const btn = document.getElementById('copyBtn');
+  function feedback(){ const orig = btn.textContent; btn.textContent = "Copied!"; setTimeout(()=>{ btn.textContent = orig; }, 1800); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(feedback).catch(()=>{ fallbackCopy(text, feedback); });
+  } else {
+    fallbackCopy(text, feedback);
+  }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  if (cb) cb();
+}
+
+function platformAwarenessBlock(schoolKey){
+  const link = waLink();
+  if (schoolKey === "pilot") {
+    return `<div class="cta-block">
+      <span class="tag">EduSure at Stars National School</span>
+      <h3>Not a loan. A plan.</h3>
+      <p><strong>EduSure</strong> is Stars National School's parent payment-support initiative, for every parent, whether you pay in bulk or prefer to spread your payments. No interest, no third party: just an agreement between you and your school.</p>
+      <ul>
+        <li><strong>Plan:</strong> use this planner to see your options, like the ones above.</li>
+        <li><strong>Arrange:</strong> agree your payment schedule with School Administration.</li>
+        <li><strong>Pay flexibly:</strong> keep to your schedule, and pay extra whenever you have extra funds.</li>
+        <li><strong>Track:</strong> an online record of your payments is coming soon.</li>
+      </ul>
+      <p>Families who keep to an approved arrangement have their children shielded from routine school-fee drives, so children can focus on learning.</p>
+      <div class="cta-action">Ready to start? Speak with School Administration.</div>
+      <p style="margin-top:12px;font-size:13.5px;">Call or WhatsApp School Administration on ${adminPhonesLinks()}. Want to know more first? <a href="${link}" target="_blank" rel="noopener">Message EduSure on WhatsApp</a>.</p>
+    </div>`;
+  }
+  return `<div class="cta-block">
+    <span class="tag">Do you know about EduSure?</span>
+    <h3>A better way to plan school fees. Coming to more schools soon.</h3>
+    <p><strong>EduSure</strong> helps parents plan ahead and pay school fees in a way that fits how their income comes in, through an agreed arrangement with their child's school. Not a loan, a plan: no interest, no third party.</p>
+    <p>Right now, we're piloting with Stars National School, with more schools to follow soon.</p>
+    <p style="margin-top:2px;">Curious to know more, or hoping to see this at your child's school one day? <a href="${link}" target="_blank" rel="noopener">Message us on WhatsApp</a>. Parent interest is exactly how we decide where to go next: the more parents who ask, the sooner EduSure could arrive at your child's school too.</p>
+  </div>`;
+}
+
+function disclaimerBlock(schoolKey){
+  const text = schoolKey === "pilot"
+    ? `The result shown above uses Stars National School's published prices for the ${PRICE_LIST.pricesAsOf}. Prices, especially uniforms, books and other items, can change from term to term, so please confirm current prices with School Administration. Books and Others are marked "pricing coming soon" and excluded from totals until the school finalizes them. Payment options are shown for planning only; any arrangement must be agreed with School Administration.`
+    : `The result shown above is for personal-planning only, and it is based on the figure you entered. It might not reflect the actual school's amount. Please contact the school directly to confirm what they actually offer and what it costs, then you're welcome to return here for further planning.`;
+  return `<div class="disclaimer">
+    ${text} Nothing entered here is saved, transmitted, or shared with your school, EduSure, or any financial partner, this runs only on your screen, for your own planning.
+  </div>`;
+}
+
+updateSchoolHint();
+updatePlannedHint();
+</script>
+</body>
+</html>
